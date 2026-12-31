@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maha Andarawewa K.V. - Prefect Certificate Generator</title>
+    <!-- Google Fonts for Certificate & UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Pinyon+Script&display=swap" rel="stylesheet">
+    <!-- html2pdf.js for exact PDF download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --navy: #0a1f44;
+            --gold: #c59b27;
+            --gold-light: #e6c66e;
+            --bg-app: #f0f4f8;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans Sinhala', 'Poppins', sans-serif;
+            background: var(--bg-app);
+            color: #1e293b;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, #0a1f44 0%, #163a70 100%);
+            color: white;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-title img {
+            height: 52px;
+            width: auto;
+            background: white;
+            border-radius: 6px;
+            padding: 2px;
+        }
+
+        .header-title h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title p {
+            font-size: 0.85rem;
+            color: var(--gold-light);
+        }
+
+        .autosave-badge {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            color: #a7f3d0;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Colorful Tabs */
+        .tabs-container {
+            max-width: 1200px;
+            margin: 20px auto 16px;
+            padding: 0 16px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0.78;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.95;
+        }
+
+        .tab-btn.active {
+            opacity: 1;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+            outline: 3px solid rgba(255,255,255,0.6);
+        }
+
+        .tab-create { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .tab-list   { background: linear-gradient(135deg, #059669, #047857); }
+        .tab-backup { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Layout Grid for Tab 1 */
+        .workspace {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form Card */
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            border-top: 5px solid var(--navy);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: var(--navy);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #f8fafc;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            background: white;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #c59b27, #a67c00);
+            color: white;
+            box-shadow: 0 4px 10px rgba(197, 155, 39, 0.35);
+        }
+        .btn-download:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+        .btn-save {
+            background: #059669;
+            color: white;
+        }
+        .btn-save:hover { background: #047857; }
+
+        .btn-clear {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .btn-clear:hover { background: #cbd5e1; }
+
+        /* Certificate Preview Wrapper */
+        .preview-wrapper {
+            background: #cbd5e1;
+            padding: 20px;
+            border-radius: 14px;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.12);
+        }
+
+        /* EXACT A4 LANDSCAPE CERTIFICATE (297mm x 210mm scaled for crisp rendering) */
+        #certificate {
+            width: 1056px;
+            height: 746px;
+            min-width: 1056px;
+            min-height: 746px;
+            background: #fffdf7;
+            position: relative;
+            padding: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            overflow: hidden;
+        }
+
+        .cert-border-outer {
+            width: 100%;
+            height: 100%;
+            border: 4px solid #0a1f44;
+            padding: 6px;
+            position: relative;
+        }
+
+        .cert-border-inner {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #c59b27;
+            position: relative;
+            padding: 26px 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            background: radial-gradient(circle at center, #ffffff 0%, #fffaf0 100%);
+        }
+
+        /* Decorative Corner Brackets */
+        .corner {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border: 3px solid #c59b27;
+            z-index: 2;
+        }
+        .corner-tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+        .corner-br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+        /* Cert Header */
+        .cert-logo-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cert-school-logo {
+            height: 100px;
+            width: auto;
+            object-fit: contain;
+            margin-bottom: 6px;
+        }
+
+        .cert-school-sub {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: #c59b27;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .cert-school-name {
+            font-family: 'Cinzel', serif;
+            font-size: 27px;
+            font-weight: 800;
+            color: #0a1f44;
+            letter-spacing: 1.5px;
+        }
+
+        .cert-badge-line {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: #b4860b;
+            letter-spacing: 3px;
+            margin: 6px 0 4px;
+        }
+
+        .cert-title {
+            font-family: 'Cinzel', serif;
+            font-size: 40px;
+            font-weight: 800;
+            color: #0a1f44;
+            letter-spacing: 2.5px;
+            margin-top: 2px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #c59b27;
+            padding-bottom: 4px;
+            display: inline-block;
+        }
+
+        /* Cert Body Text & Exact Line Positioning */
+        .cert-body {
+            width: 100%;
+            max-width: 860px;
+            margin: 14px 0 6px;
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            color: #1e293b;
+            line-height: 2.1;
+        }
+
+        .cert-line-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            flex-wrap: nowrap;
+            gap: 8px;
+            margin: 6px 0;
+        }
+
+        /* Exact Rule Sitting */
+        .fill-field {
+            display: inline-block;
+            border-bottom: 2px dotted #0a1f44;
+            text-align: center;
+            color: #0a1f44;
+            font-weight: 700;
+            line-height: 1.05;
+            padding: 0 10px 2px 10px;
+            vertical-align: baseline;
+            min-height: 28px;
+        }
+
+        .field-name {
+            width: 680px;
+            font-size: 32px;
+            letter-spacing: 0.5px;
+        }
+
+        .field-pronoun {
+            min-width: 110px;
+            font-size: 24px;
+        }
+
+        .field-role {
+            min-width: 280px;
+            font-size: 24px;
+        }
+
+        .field-year {
+            min-width: 130px;
+            font-size: 24px;
+        }
+
+        /* Cert Footer */
+        .cert-footer {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 160px 1fr;
+            align-items: end;
+            padding: 0 24px 6px;
+            margin-top: 8px;
+        }
+
+        .sig-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sig-line {
+            width: 220px;
+            border-bottom: 1.8px solid #0a1f44;
+            height: 36px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 4px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: #0a1f44;
+        }
+
+        .sig-label {
+            margin-top: 6px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #0a1f44;
+            letter-spacing: 0.5px;
+        }
+
+        .leadership-seal {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .leadership-seal img {
+            height: 118px;
+            width: auto;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        /* Saved List Table */
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .records-table th, .records-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.92rem;
+        }
+
+        .records-table th {
+            background: #f1f5f9;
+            color: var(--navy);
+            font-weight: 700;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .btn-load { background: #2563eb; color: white; }
+        .btn-del  { background: #dc2626; color: white; }
+
+        /* Backup Section */
+        .backup-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 14px;
+        }
+
+        .backup-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .backup-box h3 {
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        .backup-box p {
+            font-size: 0.88rem;
+            color: #475569;
+            margin-bottom: 16px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f172a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+            display: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-title">
+            <img src="128697.jpg" alt="School Logo" onerror="this.style.display='none'">
+            <div>
+                <h1>මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය</h1>
+                <p>ශිෂ්‍යනායක සහතික පත්‍ර උත්පාදක පද්ධතිය (Prefect Certificate Generator)</p>
+            </div>
+        </div>
+        <div class="autosave-badge" id="autosaveStatus">
+            ✓ දත්ත ස්වයංක්‍රීයව සුරැකේ (Auto-Saved)
+        </div>
+    </header>
+
+    <!-- Colorful Tabs -->
+    <div class="tabs-container">
+        <button class="tab-btn tab-create active" onclick="switchTab('create', this)">
+            🎓 සහතිකය සකස් කරන්න
+        </button>
+        <button class="tab-btn tab-list" onclick="switchTab('list', this)">
+            📋 සුරැකි ශිෂ්‍යනායක ලැයිස්තුව (<span id="recordCount">0</span>)
+        </button>
+        <button class="tab-btn tab-backup" onclick="switchTab('backup', this)">
+            💾 Backup & Restore
+        </button>
+    </div>
+
+    <div class="main-container">
+        <!-- TAB 1: CREATE CERTIFICATE -->
+        <div id="tab-create" class="tab-content active">
+            <div class="workspace">
+                <!-- Input Form -->
+                <div class="card">
+                    <h2>දරුවාගේ විස්තර ඇතුළත් කරන්න</h2>
+
+                    <div class="form-group">
+                        <label>1. දරුවාගේ සම්පූර්ණ නම (Full Name)</label>
+                        <input type="text" id="studentName" class="form-control" placeholder="උදා: K.A. Kasun Perera" oninput="updatePreview()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>2. ඔහුද / ඇයද (His / Her)</label>
+                        <select id="studentPronoun" class="form-control" onchange="updatePreview()">
+                            <option value="his">his</option>
+                            <option value="her">her</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>3. තනතුර (Designation)</label>
+                        <select id="studentRole" class="form-control" onchange="updatePreview()">
+                            <option value="Prefect">Prefect</option>
+                            <option value="Deputy Head Prefect">Deputy Head Prefect</option>
+                            <option value="Head Prefect">Head Prefect</option>
+                            <option value="Senior Prefect">Senior Prefect</option>
+                            <option value="Junior Prefect">Junior Prefect</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>4. අධ්‍යයන වර්ෂය (Academic Year)</label>
+                        <select id="studentYear" class="form-control" onchange="updatePreview()">
+                            <option value="2023">2023</option>
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                            <option value="2029">2029</option>
+                            <option value="2030">2030</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>5. දිනය (Date)</label>
+                        <input type="date" id="certDate" class="form-control" onchange="updatePreview()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>6. අකුරු වර්ගය තෝරන්න (Font Style)</label>
+                        <select id="fontSelect" class="form-control" onchange="updatePreview()">
+                            <option value="'Great Vibes', cursive">Great Vibes (අලංකාර අත්අකුරු)</option>
+                            <option value="'Pinyon Script', cursive">Pinyon Script (සම්භාව්‍ය අත්අකුරු)</option>
+                            <option value="'Dancing Script', cursive">Dancing Script (නවීන අත්අකුරු)</option>
+                            <option value="'Playfair Display', serif">Playfair Display (සම්භාව්‍ය මුද්‍රිත)</option>
+                            <option value="'Cinzel', serif">Cinzel (ගෞරවනීය මුද්‍රිත)</option>
+                            <option value="'Montserrat', sans-serif">Montserrat (පැහැදිලි මුද්‍රිත)</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-download" onclick="downloadPDF()">
+                            📥 PDF එක ඩවුන්ලෝඩ් කරන්න
+                        </button>
+                        <button class="btn btn-save" onclick="saveStudentRecord()">
+                            💾 ලැයිස්තුවට එකතු කරන්න
+                        </button>
+                        <button class="btn btn-clear" onclick="clearForm()">
+                            🔄 අලුත් එකක් සාදන්න
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Certificate Preview -->
+                <div class="preview-wrapper">
+                    <div id="certificate">
+                        <div class="cert-border-outer">
+                            <div class="cert-border-inner">
+                                <div class="corner corner-tl"></div>
+                                <div class="corner corner-tr"></div>
+                                <div class="corner corner-bl"></div>
+                                <div class="corner corner-br"></div>
+
+                                <div class="cert-logo-box">
+                                    <img src="128697.jpg" alt="Maha Andarawa K.V. Logo" class="cert-school-logo">
+                                    <div class="cert-school-sub">Maha Andarawa K.V.</div>
+                                    <div class="cert-school-name">MAHA ANDARAWEWA JUNIOR COLLEGE</div>
+                                    <div class="cert-badge-line">◆ LEADERSHIP &bull; SERVICE &bull; EXCELLENCE ◆</div>
+                                    <div class="cert-title">Prefect Certificate</div>
+                                </div>
+
+                                <div class="cert-body">
+                                    <div style="font-size: 20px; margin-bottom: 4px;">This certificate is proudly presented to</div>
+                                    <div class="cert-line-row">
+                                        <span class="fill-field field-name" id="outName"></span>
+                                    </div>
+                                    <div class="cert-line-row">
+                                        <span>in recognition of</span>
+                                        <span class="fill-field field-pronoun" id="outPronoun">his</span>
+                                        <span>dynamic and dedicated service,</span>
+                                    </div>
+                                    <div class="cert-line-row">
+                                        <span>demonstrating exemplary leadership qualities as the</span>
+                                        <span class="fill-field field-role" id="outRole">Prefect</span>
+                                    </div>
+                                    <div class="cert-line-row">
+                                        <span>of Maha Andarawewa Junior College during the academic years</span>
+                                        <span class="fill-field field-year" id="outYear">2026</span>
+                                    </div>
+                                </div>
+
+                                <div class="cert-footer">
+                                    <div class="sig-block">
+                                        <div class="sig-line" id="outDate"></div>
+                                        <div class="sig-label">Date</div>
+                                    </div>
+
+                                    <div class="leadership-seal">
+                                        <img src="130275.jpg" alt="Best Leadership Seal">
+                                    </div>
+
+                                    <div class="sig-block">
+                                        <div class="sig-line"></div>
+                                        <div class="sig-label">Principal's Signature</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: SAVED LIST -->
+        <div id="tab-list" class="tab-content">
+            <div class="card">
+                <h2>සුරැකි ශිෂ්‍යනායක දරුවන්ගේ ලැයිස්තුව</h2>
+                <div style="overflow-x: auto;">
+                    <table class="records-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>සම්පූර්ණ නම</th>
+                                <th>His/Her</th>
+                                <th>තනතුර</th>
+                                <th>වර්ෂය</th>
+                                <th>ක්‍රියාමාර්ග</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: BACKUP & RESTORE -->
+        <div id="tab-backup" class="tab-content">
+            <div class="card">
+                <h2>දත්ත සුරැකීම (Backup) සහ නැවත ලබා ගැනීම (Restore)</h2>
+                <div class="backup-grid">
+                    <div class="backup-box">
+                        <h3>📤 Backup Download</h3>
+                        <p>ඔබ මෙතෙක් සුරැකි සියලුම ශිෂ්‍යනායක දරුවන්ගේ දත්ත JSON ගොනුවක් ලෙස පරිගණකයට/දුරකථනයට සුරකින්න.</p>
+                        <button class="btn btn-save" style="width:100%;" onclick="backupData()">
+                            Backup ගොනුව ඩවුන්ලෝඩ් කරන්න
+                        </button>
+                    </div>
+                    <div class="backup-box">
+                        <h3>📥 Restore Data</h3>
+                        <p>කලින් ඩවුන්ලෝඩ් කරගත් Backup JSON ගොනුවක් තෝරා දත්ත නැවත පද්ධතියට ලබාගන්න.</p>
+                        <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreData(event)">
+                        <button class="btn btn-download" style="width:100%;" onclick="document.getElementById('restoreFile').click()">
+                            Backup ගොනුව තෝරන්න (Restore)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const STORAGE_KEY_CURRENT = 'ma_prefect_current_draft';
+        const STORAGE_KEY_RECORDS = 'ma_prefect_saved_records';
+
+        let records = [];
+
+        // Initialize on page load
+        window.onload = function() {
+            // Set default date to today if empty
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('certDate').value = today;
+
+            // Load Auto-saved Draft
+            const savedDraft = localStorage.getItem(STORAGE_KEY_CURRENT);
+            if (savedDraft) {
+                const data = JSON.parse(savedDraft);
+                document.getElementById('studentName').value = data.name || '';
+                document.getElementById('studentPronoun').value = data.pronoun || 'his';
+                document.getElementById('studentRole').value = data.role || 'Prefect';
+                document.getElementById('studentYear').value = data.year || '2026';
+                document.getElementById('certDate').value = data.date || today;
+                document.getElementById('fontSelect').value = data.font || "'Great Vibes', cursive";
+            }
+
+            // Load Saved Records
+            const savedList = localStorage.getItem(STORAGE_KEY_RECORDS);
+            if (savedList) {
+                records = JSON.parse(savedList);
+            }
+
+            updatePreview();
+            renderTable();
+        };
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function updatePreview() {
+            const name = document.getElementById('studentName').value;
+            const pronoun = document.getElementById('studentPronoun').value;
+            const role = document.getElementById('studentRole').value;
+            const year = document.getElementById('studentYear').value;
+            const dateVal = document.getElementById('certDate').value;
+            const font = document.getElementById('fontSelect').value;
+
+            const outName = document.getElementById('outName');
+            const outPronoun = document.getElementById('outPronoun');
+            const outRole = document.getElementById('outRole');
+            const outYear = document.getElementById('outYear');
+            const outDate = document.getElementById('outDate');
+
+            outName.textContent = name || '';
+            outPronoun.textContent = pronoun;
+            outRole.textContent = role;
+            outYear.textContent = year;
+
+            // Format date nicely (e.g., 2026-12-31 -> 2026.12.31)
+            outDate.textContent = dateVal ? dateVal.replace(/-/g, '.') : '';
+
+            // Apply selected font
+            outName.style.fontFamily = font;
+            outPronoun.style.fontFamily = font;
+            outRole.style.fontFamily = font;
+            outYear.style.fontFamily = font;
+
+            // Adjust font size slightly if printed font vs script font
+            if (font.includes('Great Vibes') || font.includes('Pinyon Script') || font.includes('Dancing Script')) {
+                outName.style.fontSize = '38px';
+                outPronoun.style.fontSize = '27px';
+                outRole.style.fontSize = '27px';
+                outYear.style.fontSize = '27px';
+            } else {
+                outName.style.fontSize = '28px';
+                outPronoun.style.fontSize = '21px';
+                outRole.style.fontSize = '21px';
+                outYear.style.fontSize = '21px';
+            }
+
+            // Auto-Save Current Draft
+            const draft = { name, pronoun, role, year, date: dateVal, font };
+            localStorage.setItem(STORAGE_KEY_CURRENT, JSON.stringify(draft));
+        }
+
+        function saveStudentRecord() {
+            const name = document.getElementById('studentName').value.trim();
+            if (!name) {
+                showToast('කරුණාකර පළමුව දරුවාගේ නම ඇතුළත් කරන්න.');
+                return;
+            }
+            const record = {
+                id: Date.now(),
+                name: name,
+                pronoun: document.getElementById('studentPronoun').value,
+                role: document.getElementById('studentRole').value,
+                year: document.getElementById('studentYear').value,
+                date: document.getElementById('certDate').value,
+                font: document.getElementById('fontSelect').value
+            };
+            records.unshift(record);
+            localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+            renderTable();
+            showToast('දරුවාගේ විස්තර ලැයිස්තුවට සුරකින ලදී!');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('recordsTableBody');
+            document.getElementById('recordCount').textContent = records.length;
+            tbody.innerHTML = '';
+
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">තවමත් දත්ත කිසිවක් සුරැක නැත.</td></tr>';
+                return;
+            }
+
+            records.forEach((rec, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><strong>${rec.name}</strong></td>
+                    <td>${rec.pronoun}</td>
+                    <td>${rec.role}</td>
+                    <td>${rec.year}</td>
+                    <td>
+                        <button class="action-btn btn-load" onclick="loadRecord(${rec.id})">විවෘත කරන්න</button>
+                        <button class="action-btn btn-del" onclick="deleteRecord(${rec.id})">මකන්න</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function loadRecord(id) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+            document.getElementById('studentName').value = rec.name;
+            document.getElementById('studentPronoun').value = rec.pronoun;
+            document.getElementById('studentRole').value = rec.role;
+            document.getElementById('studentYear').value = rec.year;
+            document.getElementById('certDate').value = rec.date || '';
+            document.getElementById('fontSelect').value = rec.font || "'Great Vibes', cursive";
+            updatePreview();
+            switchTab('create', document.querySelector('.tab-create'));
+            showToast('දත්ත පෝරමයට ලබාගන්නා ලදී!');
+        }
+
+        function deleteRecord(id) {
+            if (!confirm('මෙම වාර්තාව මකා දැමීමට ඔබට විශ්වාසද?')) return;
+            records = records.filter(r => r.id !== id);
+            localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+            renderTable();
+            showToast('වාර්තාව මකා දමන ලදී.');
+        }
+
+        function clearForm() {
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentPronoun').value = 'his';
+            document.getElementById('studentRole').value = 'Prefect';
+            updatePreview();
+            showToast('පෝරමය පිරිසිදු කරන ලදී.');
+        }
+
+        function downloadPDF() {
+            const name = document.getElementById('studentName').value.trim() || 'Prefect_Certificate';
+            const element = document.getElementById('certificate');
+            showToast('PDF එක සකස් වෙමින් පවතී... කරුණාකර රැඳී සිටින්න.');
+
+            const opt = {
+                margin:       0,
+                filename:     `Prefect_Certificate_${name.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.99 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'px', format: [1056, 746], orientation: 'landscape' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast('PDF එක සාර්ථකව ඩවුන්ලෝඩ් විය!');
+            });
+        }
+
+        function backupData() {
+            const dataStr = JSON.stringify(records, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Prefect_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup ගොනුව ඩවුන්ලෝඩ් විය!');
+        }
+
+        function restoreData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        records = imported;
+                        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+                        renderTable();
+                        showToast('දත්ත සාර්ථකව Restore කරන ලදී!');
+                    } else {
+                        showToast('වලංගු නොවන Backup ගොනුවකි.');
+                    }
+                } catch (err) {
+                    showToast('ගොනුව කියවීමේ දෝෂයකි.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+    </script>
+</body>
+</html>
